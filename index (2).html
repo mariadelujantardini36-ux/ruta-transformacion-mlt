@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLT · Aporta Valor — Ruta de Transformación</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Lora (Serif Editorial) & Plus Jakarta Sans (Interfaz) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Configuration & Brand Palette -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#FAF5EC',
+            pergamino: '#FFFDF9',
+            bordeDorado: '#E6D5B8',
+            terracota: '#C85A28',
+            terracotaOscuro: '#A4451B',
+            dorado: '#D49A2A',
+            verdeHoja: '#3D6B35',
+            verdeOscuro: '#2C5026',
+            marronTexto: '#2B1E16',
+            marronSecundario: '#6B584C',
+          },
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'nodo': '0 6px 0 #A4451B',
+            'nodo-verde': '0 6px 0 #2C5026',
+            'nodo-dorado': '0 6px 0 #A87619',
+            'nodo-bloqueado': '0 6px 0 #D6C7B2',
+            'tarjeta': '0 10px 30px -5px rgba(43, 30, 22, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF5EC;
+      color: #2B1E16;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(212, 154, 42, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 35%, rgba(61, 107, 53, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(200, 90, 40, 0.06) 0%, transparent 50%);
+      overflow-x: hidden;
+    }
+
+    /* Botones 3D estilo Duolingo */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 currentColor !important;
+    }
+
+    /* Animación suave para el nodo activo */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #C85A28;
+      animation: pulseRing 2.2s infinite cubic-bezier(0.24, 0, 0.38, 1);
+      pointer-events: none;
+    }
+
+    /* Confetti festivo */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.8s ease-out forwards;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF5EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C7B2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C85A28;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracota selection:text-white">
+
+  <!-- BARRA SUPERIOR GAMIFICADA (STICKY) -->
+  <header class="sticky top-0 z-40 bg-pergamino/95 backdrop-blur-md border-b border-bordeDorado shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Marca MLT · Aporta Valor -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-marronTexto border-2 border-dorado flex flex-col items-center justify-center shadow-sm shrink-0">
+            <span class="font-serif font-bold text-dorado text-sm leading-none tracking-tight">MLT</span>
+            <svg class="w-4 h-4 text-verdeHoja mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-serif font-bold text-lg sm:text-xl text-marronTexto leading-tight">MLT · Aporta Valor</h1>
+              <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-terracota/10 text-terracota border border-terracota/20">Ruta de Transformación</span>
+            </div>
+            <p class="text-xs text-marronSecundario">Marketing que genera valor · Coaching &amp; Mentalidad</p>
+          </div>
+        </div>
+
+        <!-- Indicadores Gamificados: Racha, XP, Nivel -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Racha -->
+          <div class="flex items-center gap-1.5 bg-crema border border-bordeDorado px-3 py-1.5 rounded-2xl" title="Racha de días consecutivos">
+            <span class="text-base">🔥</span>
+            <div class="leading-none">
+              <span id="stat-streak" class="font-extrabold text-sm text-terracota">0</span>
+              <span class="text-[11px] font-semibold text-marronSecundario ml-0.5">días</span>
+            </div>
+          </div>
+
+          <!-- Puntos de Valor XP -->
+          <div class="flex items-center gap-1.5 bg-crema border border-bordeDorado px-3 py-1.5 rounded-2xl" title="Puntos de Valor acumulados">
+            <span class="text-base">🌿</span>
+            <div class="leading-none">
+              <span id="stat-xp" class="font-extrabold text-sm text-verdeHoja">0</span>
+              <span class="text-[11px] font-semibold text-marronSecundario ml-0.5">XP</span>
+            </div>
+          </div>
+
+          <!-- Nivel Actual -->
+          <div class="hidden md:flex items-center gap-1.5 bg-dorado/15 border border-dorado/40 px-3 py-1.5 rounded-2xl">
+            <span class="text-base">🏆</span>
+            <span id="stat-level" class="font-bold text-xs text-marronTexto">Explorador</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso global + Navegación de Pestañas -->
+      <div class="mt-3 pt-2.5 border-t border-bordeDorado/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Progreso Global -->
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <div class="flex-1 h-3 bg-crema rounded-full overflow-hidden border border-bordeDorado p-0.5">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-terracota via-dorado to-verdeHoja rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <span id="global-progress-text" class="text-xs font-bold text-marronSecundario whitespace-nowrap">0 / 24 días</span>
+        </div>
+
+        <!-- Navegación Principal -->
+        <nav class="flex items-center gap-1.5 bg-crema p-1 rounded-2xl border border-bordeDorado self-start sm:self-auto">
+          <button onclick="switchTab('ruta')" id="tab-ruta" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-terracota text-white shadow-sm">
+            🗺️ Mi Ruta
+          </button>
+          <button onclick="switchTab('cuaderno')" id="tab-cuaderno" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-marronSecundario hover:text-marronTexto">
+            📓 Cuaderno MLT <span id="notebook-badge" class="ml-1 px-1.5 py-0.2 bg-verdeHoja/15 text-verdeHoja rounded-full text-[11px]">0</span>
+          </button>
+          <button onclick="switchTab('guia')" id="tab-guia" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-marronSecundario hover:text-marronTexto">
+            🧭 Coaching vs. Terapia
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICACIÓN TOAST FLOTANTE -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-marronTexto text-pergamino border-2 border-dorado px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 max-w-sm">
+      <span id="toast-icon" class="text-xl">✨</span>
+      <p id="toast-msg" class="text-xs sm:text-sm font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 1: RUTA DE APRENDIZAJE (DUOLINGO)  -->
+    <!-- ========================================== -->
+    <section id="view-ruta" class="space-y-8">
+      
+      <!-- Banner de Bienvenida y Acción Rápida -->
+      <div class="bg-pergamino border-2 border-bordeDorado rounded-3xl p-5 sm:p-6 shadow-tarjeta flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-verdeHoja bg-verdeHoja/10 px-3 py-1 rounded-full">
+            <span>🌱</span> Biblioteca de Marketing · 8 Módulos Prácticos
+          </div>
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-marronTexto">
+            Un paso concreto cada día transforma tus resultados
+          </h2>
+          <p class="text-xs sm:text-sm text-marronSecundario max-w-xl leading-relaxed">
+            Avanzá nodo por nodo completando micro-desafíos de 5 minutos. Usá el <strong>Coach IA</strong> para validar tus ideas, destrabar creencias y construir tu plan emprendedor.
+          </p>
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
+          <button onclick="openNextAvailableDay()" class="flex-1 md:flex-initial btn-3d bg-terracota hover:bg-terracotaOscuro text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-nodo flex items-center justify-center gap-2 cursor-pointer">
+            <span>🚀</span> Continuar Desafío
+          </button>
+          <button onclick="loadDemoData()" class="px-3.5 py-3 rounded-2xl border border-bordeDorado bg-crema hover:bg-bordeDorado/40 text-marronSecundario font-semibold text-xs transition-colors cursor-pointer" title="Precargar respuestas de ejemplo para explorar la app">
+            ✨ Probar con ejemplos
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor Dinámico de los 8 Módulos y 24 Nodos -->
+      <div id="learning-path-container" class="space-y-12 pb-12">
+        <!-- Se renderiza vía JavaScript -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 2: MI CUADERNO MLT                 -->
+    <!-- ========================================== -->
+    <section id="view-cuaderno" class="hidden space-y-6">
+      <div class="bg-pergamino border-2 border-bordeDorado rounded-3xl p-6 shadow-tarjeta flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracota">Bitácora de Transformación</span>
+          <h2 class="font-serif font-bold text-2xl text-marronTexto mt-0.5">Mi Cuaderno MLT</h2>
+          <p class="text-xs sm:text-sm text-marronSecundario mt-1">
+            Acá se guardan automáticamente tu propósito, metas, creencias transformadas y planes de acción de cada día.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyNotebookToClipboard()" class="btn-3d bg-verdeHoja hover:bg-verdeOscuro text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-nodo-verde flex items-center gap-2 cursor-pointer">
+            <span>📋</span> Copiar Plan Completo
+          </button>
+          <button onclick="downloadNotebookTxt()" class="px-3.5 py-2.5 rounded-2xl border border-bordeDorado bg-crema hover:bg-bordeDorado/40 text-marronTexto font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+            ⬇️ Descargar .TXT
+          </button>
+        </div>
+      </div>
+
+      <!-- Listado de Respuestas Guardadas -->
+      <div id="notebook-entries-container" class="space-y-4">
+        <!-- Se renderiza vía JavaScript -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 3: GUÍA COACHING VS TERAPIA        -->
+    <!-- ========================================== -->
+    <section id="view-guia" class="hidden space-y-6">
+      <div class="bg-pergamino border-2 border-bordeDorado rounded-3xl p-6 sm:p-8 shadow-tarjeta">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <span class="inline-block px-3 py-1 rounded-full bg-dorado/20 text-marronTexto font-bold text-xs mb-2">Aporta Valor · Marco Conceptual</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-marronTexto">Terapia Ocupacional vs. Coaching Ontológico</h2>
+          <p class="text-xs sm:text-sm text-marronSecundario mt-2">
+            Comprendé cómo trabaja esta ruta de transformación y por qué el enfoque ontológico potencia tu mirada emprendedora.
+          </p>
+        </div>
+
+        <!-- Tarjetas Comparativas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <!-- Columna Terapia Ocupacional -->
+          <div class="bg-crema/70 border border-bordeDorado rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center gap-3 pb-4 border-b border-bordeDorado">
+              <div class="w-12 h-12 rounded-2xl bg-dorado/20 text-terracota flex items-center justify-center text-2xl shrink-0">
+                🤲
+              </div>
+              <div>
+                <h3 class="font-serif font-bold text-lg text-marronTexto">Terapia Ocupacional</h3>
+                <span class="text-xs font-semibold text-marronSecundario">Área de la salud</span>
+              </div>
+            </div>
+            <ul class="mt-4 space-y-3 text-xs sm:text-sm">
+              <li class="bg-pergamino p-3 rounded-2xl border border-bordeDorado/60">
+                <span class="font-bold text-terracota block text-xs uppercase">🎯 Objetivo</span>
+                Promover autonomía y calidad de vida.
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-bordeDorado/60">
+                <span class="font-bold text-terracota block text-xs uppercase">🔍 Enfoque</span>
+                Actividades de la vida cotidiana.
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-bordeDorado/60">
+                <span class="font-bold text-terracota block text-xs uppercase">⚙️ Trabaja sobre</span>
+                Habilidades físicas, cognitivas, sensoriales y sociales.
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-bordeDorado/60">
+                <span class="font-bold text-terracota block text-xs uppercase">🧰 Herramientas</span>
+                Actividades terapéuticas, adaptaciones y rehabilitación.
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-bordeDorado/60">
+                <span class="font-bold text-terracota block text-xs uppercase">📈 Resultado buscado</span>
+                Mayor independencia y participación en la vida diaria.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Columna Coaching Ontológico -->
+          <div class="bg-verdeHoja/5 border-2 border-verdeHoja/30 rounded-3xl p-5 sm:p-6 relative">
+            <span class="absolute -top-3 right-5 bg-verdeHoja text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow-sm">
+              Enfoque de esta App
+            </span>
+            <div class="flex items-center gap-3 pb-4 border-b border-verdeHoja/20">
+              <div class="w-12 h-12 rounded-2xl bg-verdeHoja text-white flex items-center justify-center text-2xl shrink-0">
+                🎯
+              </div>
+              <div>
+                <h3 class="font-serif font-bold text-lg text-marronTexto">Coaching Ontológico</h3>
+                <span class="text-xs font-semibold text-verdeHoja">Desarrollo personal y profesional</span>
+              </div>
+            </div>
+            <ul class="mt-4 space-y-3 text-xs sm:text-sm">
+              <li class="bg-pergamino p-3 rounded-2xl border border-verdeHoja/20">
+                <span class="font-bold text-verdeHoja block text-xs uppercase">🎯 Objetivo</span>
+                Facilitar aprendizaje y transformación personal.
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-verdeHoja/20">
+                <span class="font-bold text-verdeHoja block text-xs uppercase">🔍 Enfoque</span>
+                Forma de observar, pensar, sentir y actuar.
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-verdeHoja/20">
+                <span class="font-bold text-verdeHoja block text-xs uppercase">⚙️ Trabaja sobre</span>
+                <strong>Lenguaje, emociones, cuerpo y creencias.</strong>
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-verdeHoja/20">
+                <span class="font-bold text-verdeHoja block text-xs uppercase">🧰 Herramientas</span>
+                Preguntas poderosas, conversaciones, reflexión y observación.
+              </li>
+              <li class="bg-pergamino p-3 rounded-2xl border border-verdeHoja/20">
+                <span class="font-bold text-verdeHoja block text-xs uppercase">📈 Resultado buscado</span>
+                Nuevas posibilidades de acción y aprendizaje.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Diferencia Fundamental -->
+        <div class="bg-gradient-to-r from-terracota/10 via-dorado/15 to-verdeHoja/10 border border-bordeDorado rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4">
+          <div class="bg-terracota text-white font-serif italic font-bold px-4 py-2 rounded-2xl text-sm sm:text-base shrink-0 shadow-sm">
+            La diferencia fundamental
+          </div>
+          <p class="text-xs sm:text-sm text-marronTexto leading-relaxed">
+            Mientras la <strong>terapia ocupacional</strong> busca mejorar la autonomía en las actividades cotidianas desde el área de la salud, el <strong>coaching ontológico</strong> busca ampliar la manera en que una persona interpreta su realidad para generar nuevas posibilidades de acción.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL INTERACTIVO DE MICRO-DESAFÍO DIARIO  -->
+  <!-- ========================================== -->
+  <div id="challenge-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-marronTexto/60 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-pergamino border-2 border-bordeDorado rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto transform transition-all">
+      
+      <!-- Header del Modal -->
+      <div class="bg-crema border-b border-bordeDorado px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-day-badge" class="bg-terracota text-white text-xs font-extrabold px-3 py-1 rounded-full">DÍA 1</span>
+          <span id="modal-module-tag" class="text-xs font-bold text-marronSecundario truncate max-w-[200px] sm:max-w-xs">Módulo 1 · Cap. 26</span>
+        </div>
+        <button onclick="closeChallengeModal()" class="w-9 h-9 rounded-full bg-pergamino border border-bordeDorado flex items-center justify-center text-marronSecundario hover:text-marronTexto hover:bg-bordeDorado/30 transition-colors cursor-pointer" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+
+      <!-- Cuerpo del Modal -->
+      <div class="p-5 sm:p-7 space-y-5 max-h-[82vh] overflow-y-auto">
+        
+        <!-- Título del Desafío -->
+        <div>
+          <h3 id="modal-title" class="font-serif font-bold text-2xl sm:text-3xl text-marronTexto leading-tight">
+            El Propósito
+          </h3>
+          <p id="modal-subtitle" class="text-xs sm:text-sm font-semibold text-terracota mt-1">
+            La razón de ser de tu proyecto
+          </p>
+        </div>
+
+        <!-- Tarjeta "La Idea Clave" (Resumen conceptual de la placa) -->
+        <div class="bg-crema border border-bordeDorado rounded-2xl p-4 sm:p-5 relative">
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-dorado mb-1.5">
+            <span>💡</span> La Idea Clave · Biblioteca MLT
+          </div>
+          <p id="modal-concept" class="text-xs sm:text-sm text-marronTexto leading-relaxed">
+            <!-- Texto conceptual dinámico -->
+          </p>
+          <div id="modal-checklist" class="mt-3 pt-3 border-t border-bordeDorado/60 flex flex-wrap gap-2">
+            <!-- Pills de conceptos clave -->
+          </div>
+        </div>
+
+        <!-- Consigna Práctica del Día -->
+        <div class="space-y-2.5">
+          <label for="challenge-input" class="block">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-verdeHoja flex items-center gap-1.5">
+              <span>✍️</span> Tu Micro-Desafío de Hoy
+            </span>
+            <span id="modal-prompt-question" class="block font-serif font-semibold text-base sm:text-lg text-marronTexto mt-1">
+              ¿Para qué hacés lo que hacés?
+            </span>
+          </label>
+          
+          <textarea 
+            id="challenge-input" 
+            rows="4" 
+            class="w-full rounded-2xl bg-white border-2 border-bordeDorado focus:border-terracota focus:outline-none p-3.5 text-sm text-marronTexto placeholder:text-marronSecundario/50 transition-colors resize-none"
+            placeholder="Escribí acá tu reflexión o compromiso concreto..."
+          ></textarea>
+          
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-marronSecundario">
+            <span id="modal-example-hint" class="italic">Ej: "Ayudar a emprendedores locales a digitalizar sus ventas sin abrumarse."</span>
+            <button type="button" onclick="fillExampleForCurrentDay()" class="text-terracota font-bold hover:underline cursor-pointer">
+              Usar idea disparadora ✨
+            </button>
+          </div>
+        </div>
+
+        <!-- Área de Devolución del Coach IA -->
+        <div id="ai-feedback-box" class="hidden bg-verdeHoja/8 border-2 border-verdeHoja/30 rounded-2xl p-4 sm:p-5 space-y-2 transition-all">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-verdeHoja text-white flex items-center justify-center text-xs font-bold">🌿</span>
+              <span class="font-bold text-xs sm:text-sm text-verdeHoja">Devolución de tu Coach Ontológico IA</span>
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-marronSecundario bg-pergamino px-2 py-0.5 rounded-full border border-bordeDorado">Aporta Valor</span>
+          </div>
+          <div id="ai-feedback-content" class="text-xs sm:text-sm text-marronTexto leading-relaxed space-y-2 pt-1">
+            <!-- Respuesta generada por Gemini -->
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-bordeDorado">
+          <button 
+            id="btn-ai-coach"
+            onclick="analyzeWithAICoach()" 
+            class="btn-3d bg-pergamino hover:bg-crema text-marronTexto border-2 border-dorado font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-nodo-dorado flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span id="ai-btn-icon">✨</span>
+            <span id="ai-btn-text">Analizar con Coach IA</span>
+          </button>
+
+          <button 
+            id="btn-complete-day"
+            onclick="completeCurrentDay()" 
+            class="btn-3d bg-verdeHoja hover:bg-verdeOscuro text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-nodo-verde flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Completar Desafío ✓</span>
+            <span class="bg-white/20 text-[11px] px-2 py-0.5 rounded-full">+50 XP</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER SUTIL -->
+  <footer class="border-t border-bordeDorado bg-pergamino/60 py-5 px-4 text-center">
+    <p class="text-xs text-marronSecundario">
+      <strong class="font-serif text-marronTexto">MLT · Aporta Valor</strong> — Marketing que genera valor · María de Luján Tannini
+    </p>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- LÓGICA DE DATOS, ESTADO E IA (GEMINI API)  -->
+  <!-- ========================================== -->
+  <script>
+    // Configuración de API Gemini (el entorno provee la clave automáticamente en runtime)
+    const apiKey = "";
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    // Estructura completa de los 8 Módulos y 24 Micro-Desafíos Diarios
+    const MODULES_DATA = [
+      {
+        id: 1,
+        chapter: "Cap. 26",
+        title: "Rumbo Estratégico",
+        subtitle: "Propósito, Misión, Visión y Objetivos",
+        color: "terracota",
+        icon: "🧭",
+        days: [
+          {
+            day: 1,
+            title: "El Propósito",
+            subtitle: "La razón de ser de tu proyecto",
+            concept: "El propósito es el 'para qué' existe tu proyecto o negocio. Da sentido profundo, inspira cada decisión y funciona como una brújula interna cuando aparecen dudas o cansancio.",
+            pills: ["Razón de ser", "Inspiración", "Brújula interna"],
+            question: "¿Para qué hacés lo que hacés? Definí en 2 o 3 líneas el propósito que mueve tu proyecto.",
+            example: "Acompañar a emprendedores y profesionales a ordenar sus ideas y transformar su conocimiento en proyectos rentables con propósito.",
+            demoResponse: "Mi propósito es ayudar a pequeños comerciantes y emprendedores a perderle el miedo a lo digital para que puedan vivir de lo que aman con libertad."
+          },
+          {
+            day: 2,
+            title: "La Misión",
+            subtitle: "El presente: qué hacés hoy y a quién ayudás",
+            concept: "La misión aterriza tu propósito en el presente. Define quién sos, qué hacés hoy concretamente, a quién ayudás y cuál es el valor diferencial que entregás.",
+            pills: ["El Presente", "A quién ayudás", "Valor concreto"],
+            question: "¿Qué hacés hoy, a quién ayudás específicamente y qué transformación o valor le ofrecés?",
+            example: "Ofrecer mentorías prácticas y herramientas simples de marketing para que comercios locales consigan clientes de forma constante.",
+            demoResponse: "Hoy brindo asesorías personalizadas y plantillas prácticas de comunicación para emprendedores de servicios que quieren atraer clientes sin depender solo del boca a boca."
+          },
+          {
+            day: 3,
+            title: "La Visión y Objetivos",
+            subtitle: "El futuro deseado y tus metas medibles",
+            concept: "La visión es tu proyección inspiradora a largo plazo (hacia dónde querés llegar), mientras que los objetivos son los resultados específicos y medibles con plazo que la vuelven realidad.",
+            pills: ["El Futuro", "Metas medibles", "Plazo real"],
+            question: "¿Dónde te ves en 2 años con tu proyecto y qué 2 objetivos medibles querés lograr en los próximos 90 días?",
+            example: "Visión: Ser referente en formación práctica para emprendedores. Objetivos 90 días: Lanzar mi primer programa grupal y sumar 15 alumnos.",
+            demoResponse: "Visión: Consolidar una comunidad activa de más de 500 emprendedores transformando sus negocios. Objetivos a 90 días: Validar mi programa de 4 semanas y conseguir mis primeros 10 clientes pagos."
+          }
+        ]
+      },
+      {
+        id: 2,
+        chapter: "Cap. 23",
+        title: "Ingeniería Inversa",
+        subtitle: "Planificar hacia atrás desde el resultado",
+        color: "verdeHoja",
+        icon: "⏪",
+        days: [
+          {
+            day: 4,
+            title: "Definí tu Meta con Fecha",
+            subtitle: "Empezá por el final que querés lograr",
+            concept: "En criollo: planificá hacia atrás. No se trata de hacer más cosas sin rumbo, sino de definir primero el resultado exacto con fecha límite para saber qué tiene que pasar antes.",
+            pills: ["Resultado concreto", "Fecha límite", "Claridad"],
+            question: "Elegí una meta concreta a 15 o 30 días (ej. conseguir un cliente, lanzar una oferta). ¿Cuál es y en qué fecha exacta ocurre?",
+            example: "Conseguir 2 clientes nuevos para mi servicio de consultoría en exactamente 21 días.",
+            demoResponse: "Conseguir 3 clientes nuevos para mi taller de organización financiera en los próximos 30 días."
+          },
+          {
+            day: 5,
+            title: "Mapeo Hacia Atrás",
+            subtitle: "Del objetivo final al paso previo",
+            concept: "Como preparar un asado para las 14:00 (a las 13:00 la carne al fuego, a las 12:30 las brasas, a las 11:30 las compras), desglosá en orden inverso qué debe suceder antes de tu meta.",
+            pills: ["Orden lógico", "Etapas previas", "Cálculo de tiempos"],
+            question: "Mirando desde tu fecha meta hacia hoy, enumerá los 4 hitos previos que tienen que ocurrir sí o sí en orden.",
+            example: "Día 21: Cierre de venta → Día 15: Enviar propuestas → Día 8: Tener 6 llamadas de diagnóstico → Día 1: Contactar 20 prospectos.",
+            demoResponse: "Día 30: Inscripción cerrada → Día 22: Hacer 5 sesiones gratuitas de diagnóstico → Día 14: Publicar casos de éxito y abrir agenda → Día 7: Escribirle a 15 contactos clave."
+          },
+          {
+            day: 6,
+            title: "Indicadores y Paso de Hoy",
+            subtitle: "Medir el avance y ejecutar hoy",
+            concept: "Un plan sin indicadores es solo un deseo. Definí cómo vas a medir tu progreso diario (mensajes enviados, conversaciones iniciadas) y ejecutá hoy mismo el primer movimiento.",
+            pills: ["Indicadores diarios", "Acción hoy", "Sin excusas"],
+            question: "¿Cuál es tu indicador diario de avance y qué acción concreta vas a hacer HOY antes de irte a dormir?",
+            example: "Indicador: 3 mensajes personalizados por día. Acción de hoy: Armar la lista de 15 contactos y escribirle a los primeros 3.",
+            demoResponse: "Mi indicador será iniciar 2 conversaciones genuinas por día. Hoy mismo redacto el mensaje de invitación y se lo mando a mis primeros 3 contactos."
+          }
+        ]
+      },
+      {
+        id: 3,
+        chapter: "Cap. 27",
+        title: "Desbloqueo y Primer Paso",
+        subtitle: "Poder sin Límites · Tony Robbins",
+        color: "dorado",
+        icon: "🔓",
+        days: [
+          {
+            day: 7,
+            title: "Detectá el Freno",
+            subtitle: "Identificá qué te ata cuando sabés adónde ir",
+            concept: "Muchas veces no falta un plan, sino que aparecen creencias que nos hacen dudar o postergar: 'No puedo', 'No es el momento', 'No soy suficiente', 'Es muy riesgoso' o 'No va a funcionar'.",
+            pills: ["Identificar el freno", "Salir de la niebla", "Honestidad"],
+            question: "¿Cuál de esas frases limitantes te aparece más seguido frente a tu proyecto y qué te hace postergar?",
+            example: "Me aparece mucho el 'Todavía no sé lo suficiente' y eso hace que siga haciendo cursos en vez de salir a ofrecer mi servicio.",
+            demoResponse: "Me frena mucho el pensamiento 'No es el momento ideal porque tengo poco tiempo', y eso hace que postergue el lanzamiento de mi cuenta profesional."
+          },
+          {
+            day: 8,
+            title: "Cambio de Lenguaje",
+            subtitle: "Reprogramá tus palabras para abrir posibilidades",
+            concept: "El lenguaje no es inocente: crea realidad. Sustituir declaraciones cerradas como 'no puedo' o 'es imposible' por lenguaje de aprendizaje ('estoy aprendiendo', 'estoy en proceso') libera tu mente.",
+            pills: ["Lenguaje generativo", "De cierre a apertura", "Reencuadre"],
+            question: "Tomá la frase limitante del día anterior y reescribila en 2 versiones nuevas que te den poder y apertura.",
+            example: "De 'No soy suficiente' a 'Tengo experiencia real que ya ayuda a otros y sigo aprendiendo en cada paso'.",
+            demoResponse: "De 'No tengo tiempo' a 'Elijo priorizar 30 minutos diarios para construir mi libertad financiera paso a paso'."
+          },
+          {
+            day: 9,
+            title: "Anclaje de Estado y Acción Mínima",
+            subtitle: "Cambiá tu energía y rompé la inercia",
+            concept: "Tu estado emocional condiciona tus decisiones. Cambiá tu postura física, poné música que te eleve la energía y ejecutá una acción mínima hoy: la creencia limitante se debilita con acción real.",
+            pills: ["Estado emocional", "Postura y energía", "Acción mínima"],
+            question: "¿Qué ritual breve de 2 minutos vas a usar para cambiar tu estado hoy y cuál es esa acción mínima que vas a hacer ya mismo?",
+            example: "Ritual: Poner mi canción favorita, respirar profundo y pararme erguida. Acción: Grabar un audio enviando mi propuesta.",
+            demoResponse: "Ritual: Tomarme un café sin pantallas, poner música instrumental motivadora y anotar mis 3 logros del mes. Acción: Publicar mi primer posteo contando cómo ayudo."
+          }
+        ]
+      },
+      {
+        id: 4,
+        chapter: "Cap. 24",
+        title: "De la Excusa a la Marcha",
+        subtitle: "Excusas frecuentes para no emprender",
+        color: "terracota",
+        icon: "⚡",
+        days: [
+          {
+            day: 10,
+            title: "El Detector de Excusas",
+            subtitle: "¿Qué se esconde detrás de tu excusa?",
+            concept: "Detrás de 'no tengo tiempo' o 'no tengo dinero' suele esconderse miedo al rechazo, desorganización o perfeccionismo. Identificar la raíz real te devuelve el control.",
+            pills: ["Miedo", "Desorganización", "Perfeccionismo"],
+            question: "Elegí tu excusa número 1 hoy y respondé con sinceridad: ¿qué hay realmente detrás (miedo, desorden o perfeccionismo)?",
+            example: "Mi excusa es 'me falta diseñar bien el logo y la web', pero detrás hay perfeccionismo y miedo a que me critiquen al salir.",
+            demoResponse: "Mi excusa es 'tengo que ordenar todo antes de empezar', pero detrás hay miedo a equivocarme frente a colegas conocidos."
+          },
+          {
+            day: 11,
+            title: "Bloque de 30 Minutos",
+            subtitle: "Convertí la excusa en un bloque real hoy",
+            concept: "No necesitás 4 horas libres ni el momento perfecto. Definí un bloque sagrado de 30 minutos hoy para hacer una tarea específica que mueva la aguja de tu proyecto.",
+            pills: ["30 minutos", "Tarea única", "Hoy mismo"],
+            question: "¿En qué horario exacto de hoy vas a reservar tus 30 minutos y qué única tarea vas a terminar en ese bloque?",
+            example: "De 19:00 a 19:30 apago el celular y redacto el texto de presentación de mi servicio.",
+            demoResponse: "Hoy de 18:30 a 19:00 silencio notificaciones y armo el esquema de 3 puntos de mi propuesta comercial."
+          },
+          {
+            day: 12,
+            title: "Plan de 4 Pasos",
+            subtitle: "Investigar, Preparar, Contactar y Seguir",
+            concept: "Todo avance comercial se simplifica en 4 pasos repetibles: 1) Investigar a quién ayudar, 2) Preparar una propuesta clara, 3) Contactar con cercanía y 4) Hacer seguimiento.",
+            pills: ["Investigar", "Preparar", "Contactar", "Seguimiento"],
+            question: "Completá una acción concreta para cada uno de los 4 pasos aplicada a tu proyecto esta semana.",
+            example: "1. Investigar 10 comercios locales. 2. Armar PDF de 1 página. 3. Mandar mensaje por Instagram/WhatsApp. 4. Volver a escribir a los 3 días.",
+            demoResponse: "1. Identificar 10 emprendedores de mi ciudad. 2. Preparar una oferta inicial simple. 3. Enviarles un mensaje personalizado aportando una idea. 4. Agendar seguimiento el viernes."
+          }
+        ]
+      },
+      {
+        id: 5,
+        chapter: "Cap. 28",
+        title: "Reprogramación de Creencias",
+        subtitle: "Si lo Crees, Lo Creas · Brian Tracy",
+        color: "verdeHoja",
+        icon: "🌱",
+        days: [
+          {
+            day: 13,
+            title: "Salir del Laberinto Mental",
+            subtitle: "Cuestioná tus creencias con evidencia real",
+            concept: "Tus creencias actúan como un filtro: pueden abrirte o cerrarte oportunidades. Cuando cuestionás una creencia buscando evidencia real en contra, salís del laberinto mental.",
+            pills: ["Filtro mental", "Buscar evidencia", "Cuestionar"],
+            question: "Escribí una creencia que te limita sobre el dinero o emprender y anotá 2 pruebas reales de que no es una verdad absoluta.",
+            example: "Creencia: 'En mi rubro nadie paga bien'. Evidencia: Conozco colegas que tienen lista de espera y clientes que valoran la calidad.",
+            demoResponse: "Creencia: 'Para vender hay que ser insistente'. Evidencia: Los mejores clientes me llegaron cuando compartí contenido útil con genuina vocación de servicio."
+          },
+          {
+            day: 14,
+            title: "El Espejo de tus Creencias",
+            subtitle: "Diálogo interno positivo y visualización",
+            concept: "Lo que creés sobre vos mismo se refleja en cómo actuás. Practicá hablarte con respeto y confianza, y visualizá tus metas como si ya fueran parte de tu presente.",
+            pills: ["Diálogo interno", "Autoconfianza", "Visualización"],
+            question: "Escribí tu afirmación personal de poder para leer cada mañana y describí cómo se siente haber logrado tu meta.",
+            example: "Afirmación: 'Confío en mi capacidad de crear valor y resolver problemas reales'. Visualización: Me veo presentando mi proyecto con calma y seguridad.",
+            demoResponse: "Afirmación: 'Soy capaz de construir un negocio sólido, ético y rentable'. Visualización: Me veo cerrando acuerdos con clientes felices y disfrutando de mi tiempo."
+          },
+          {
+            day: 15,
+            title: "La Semilla de los Hábitos",
+            subtitle: "Idea → Creencia → Hábito → Acción → Resultado",
+            concept: "Las ideas que alimentás hoy se convierten en tus creencias, tus hábitos, tus acciones y tus resultados de mañana. Cuidar lo que pensás es sembrar tu futuro.",
+            pills: ["Sembrar ideas", "Hábitos diarios", "Consistencia"],
+            question: "¿Qué hábito diario de 15 minutos vas a sembrar a partir de hoy para sostener tu nueva mentalidad emprendedora?",
+            example: "Leer 10 páginas de negocios/coaching cada mañana antes de abrir redes sociales.",
+            demoResponse: "Dedicar los primeros 15 minutos de mi jornada laboral a revisar mis objetivos y ejecutar la tarea más importante del día antes de mirar mensajes."
+          }
+        ]
+      },
+      {
+        id: 6,
+        chapter: "Cap. 29",
+        title: "Observación y Perspectiva",
+        subtitle: "Coaching Ontológico & PNL",
+        color: "dorado",
+        icon: "👁️",
+        days: [
+          {
+            day: 16,
+            title: "El Mapa no es el Territorio",
+            subtitle: "Separá los hechos reales de tu interpretación",
+            concept: "Cada persona ve la realidad desde su propio mapa mental, moldeado por sus experiencias y creencias. Distinguir qué pasó realmente (territorio) de lo que vos interpretaste (mapa) te da paz y claridad.",
+            pills: ["Hechos vs. Juicios", "Mapa mental", "Realidad"],
+            question: "Pensá en una situación que te preocupa hoy. Separá en dos líneas: ¿cuál es el hecho objetivo y cuál es tu interpretación?",
+            example: "Hecho: Un cliente no respondió mi presupuesto en 48 hs. Interpretación: 'Seguro le pareció caro y no me va a contratar'.",
+            demoResponse: "Hecho: Mi último posteo tuvo pocos comentarios. Interpretación: 'A nadie le interesa lo que hago'. Nueva mirada: Necesito probar un llamado a la acción más claro."
+          },
+          {
+            day: 17,
+            title: "Pausa y Observación sin Juicio",
+            subtitle: "Antes de cambiar, aprendé a observar",
+            concept: "Frente a la frustración o el estrés, hacer una pausa consciente, observar sin juzgarte y escuchar con atención te permite responder con estrategia en lugar de reaccionar por impulso.",
+            pills: ["Hacer una pausa", "Sin juicio", "Escucha activa"],
+            question: "¿En qué momento del día necesitás frenar 3 minutos para respirar y observar cómo te sentís sin criticarte?",
+            example: "A mitad de tarde cuando siento que no llego con todo, antes de seguir trabajando en piloto automático.",
+            demoResponse: "Al mediodía, antes de almorzar, hago una pausa de 3 minutos para chequear mi energía y reordenar prioridades sin exigirme de más."
+          },
+          {
+            day: 18,
+            title: "Explorar, Expandir y Transmutar",
+            subtitle: "Mirá la realidad desde otro lugar",
+            concept: "Un cambio real comienza cuando te animás a explorar nuevas miradas, expandir tu zona de confort y transmutar una dificultad en una oportunidad de aprendizaje.",
+            pills: ["Explorar", "Expandir", "Transmutar"],
+            question: "¿Qué problema o límite actual podés mirar hoy como una oportunidad para crear una solución nueva?",
+            example: "Tener poco presupuesto para publicidad me impulsa a crear alianzas estratégicas y contenido orgánico de altísimo valor.",
+            demoResponse: "El hecho de trabajar solo me impulsa a sistematizar procesos y apoyarme en herramientas de IA para multiplicar mi capacidad."
+          }
+        ]
+      },
+      {
+        id: 7,
+        chapter: "Cap. 21",
+        title: "De Vender Tiempo a Crear Activos",
+        subtitle: "Construir Riqueza y Libertad",
+        color: "terracota",
+        icon: "🏛️",
+        days: [
+          {
+            day: 19,
+            title: "Auditoría de Tiempo vs. Excedente",
+            subtitle: "Tu tiempo vale más que tus horas de trabajo",
+            concept: "Si ganás $500.000 y gastás $500.000, o si solo cobrás cuando trabajás hora por hora, no estás construyendo libertad. La clave es crear valor que vaya más allá de tu tiempo.",
+            pills: ["Vender tiempo", "Generar excedente", "Libertad"],
+            question: "Hoy, ¿qué porcentaje de tus ingresos depende 100% de tus horas presenciales y qué cambio te permitiría empezar a generar excedente?",
+            example: "Hoy el 90% depende de mis horas 1 a 1. Puedo empezar a grabar sesiones grupales o crear una guía descargable.",
+            demoResponse: "Hoy el 100% depende de mis horas individuales. Voy a empaquetar mis preguntas frecuentes en un taller grabado para liberar 5 horas semanales."
+          },
+          {
+            day: 20,
+            title: "Diseño de tu Primer Activo",
+            subtitle: "Creá algo que siga trabajando para vos",
+            concept: "Un activo no tiene que ser una propiedad: puede ser un producto digital, un curso, una membresía, una plantilla, un sistema automatizado o una comunidad que atrae clientes.",
+            pills: ["Producto digital", "Sistemas", "Comunidad"],
+            question: "¿Qué activo digital o sistema podrías crear este mes usando lo que ya sabés hacer?",
+            example: "Una guía práctica + plantilla en Notion/Sheets para que emprendedores organicen su calendario de contenidos en 1 hora.",
+            demoResponse: "Un kit de 30 desafíos diarios de mentalidad y acción emprendedora en formato app web interactiva."
+          },
+          {
+            day: 21,
+            title: "Construcción a Largo Plazo",
+            subtitle: "¿Qué construís hoy que crea valor mañana?",
+            concept: "La verdadera libertad llega cuando cada semana sumás un ladrillo a tu marca, tu comunidad o tus sistemas. Pensá a largo plazo y protegé tiempo semanal para construir activos.",
+            pills: ["Marca sólida", "Ingresos recurrentes", "Largo plazo"],
+            question: "¿Qué bloque semanal fijo vas a dedicar exclusivamente a construir tu activo (y no solo a apagar incendios operativos)?",
+            example: "Todos los martes y jueves de 9:00 a 10:30 de la mañana son sagrados para crear mi producto digital.",
+            demoResponse: "Todos los viernes de 10:00 a 12:00 trabajo exclusivamente en crear contenido evergreen y mejorar mis sistemas."
+          }
+        ]
+      },
+      {
+        id: 8,
+        chapter: "Cap. 30",
+        title: "Las Leyes de la Suerte en Acción",
+        subtitle: "Las Leyes de la Suerte · Brian Tracy",
+        color: "verdeHoja",
+        icon: "🍀",
+        days: [
+          {
+            day: 22,
+            title: "Conocimiento Aplicado",
+            subtitle: "Lo que aplicás transforma tus resultados",
+            concept: "La suerte no es azar: es preparación más oportunidad. Lo que aprendés amplía tus posibilidades, pero solo lo que aplicás con tus clientes y tu mercado transforma tus resultados.",
+            pills: ["Aprendizaje continuo", "Conocer al cliente", "Aplicar ya"],
+            question: "¿Qué aprendizaje clave de toda esta ruta vas a aplicar hoy mismo en una conversación o mejora real de tu negocio?",
+            example: "Aplicar la escucha activa haciendo 3 preguntas abiertas antes de ofrecer mi servicio en la próxima reunión.",
+            demoResponse: "Voy a rediseñar mi propuesta comercial enfocándome en el resultado concreto que logra el cliente y no solo en las horas de servicio."
+          },
+          {
+            day: 23,
+            title: "Tu Red de Valor",
+            subtitle: "Conectar, aportar y colaborar",
+            concept: "Las oportunidades crecen cuando construís relaciones basadas en confianza y reciprocidad: dar valor genuino sin pensar solo en recibir abre puertas inesperadas.",
+            pills: ["Reciprocidad", "Alianzas estratégicas", "Aportar valor"],
+            question: "¿A qué persona o colega vas a escribirle hoy para aportar valor genuino o proponer una alianza donde ambos ganen?",
+            example: "Escribirle a una diseñadora gráfica para recomendarle clientes y proponer un taller conjunto para emprendedores.",
+            demoResponse: "Contactar a 2 referentes de rubros complementarios para proponer un vivo o recurso compartido que beneficie a ambas comunidades."
+          },
+          {
+            day: 24,
+            title: "Plan de Independencia Económica",
+            subtitle: "Mentalidad de prosperidad y libertad",
+            concept: "La independencia económica se construye escalón por escalón: mentalidad de prosperidad, aportar valor, hábitos exitosos, ahorro sistemático y planificación financiera.",
+            pills: ["Plan financiero", "Ahorro e inversión", "Libertad"],
+            question: "Definí tu compromiso financiero de cierre de ruta: ¿qué porcentaje de cada ingreso vas a separar desde hoy para ahorro/inversión?",
+            example: "Separar automáticamente el 15% de cada cobro en una cuenta aparte destinada a reinversión y fondo de libertad.",
+            demoResponse: "Separar el 20% de cada ingreso apenas entra, llevar registro semanal de números y reinvertir en herramientas que escalen mi negocio."
+          }
+        ]
+      }
+    ];
+
+    // Estado de la aplicación persistente en localStorage
+    const STORAGE_KEY = "mlt_aporta_valor_ruta_v1";
+    let appState = {
+      completedDays: [], // array de números de día [1, 2, ...]
+      responses: {},     // { 1: { text: "...", aiFeedback: "...", updatedAt: "..." } }
+      streak: 0,
+      lastCompletedDate: null,
+      xp: 0
+    };
+
+    let currentModalDay = null;
+
+    // Inicialización al cargar la página
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderLearningPath();
+      renderNotebook();
+      updateHeaderStats();
+    });
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn("No se pudo leer el estado previo:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Error guardando progreso:", e);
+      }
+    }
+
+    // Obtener objeto de un día específico
+    function getDayData(dayNumber) {
+      for (const mod of MODULES_DATA) {
+        const found = mod.days.find(d => d.day === dayNumber);
+        if (found) return { module: mod, dayData: found };
+      }
+      return null;
+    }
+
+    // Determinar el próximo día disponible (el primero no completado)
+    function getNextUnlockedDay() {
+      for (let d = 1; d <= 24; d++) {
+        if (!appState.completedDays.includes(d)) return d;
+      }
+      return 24;
+    }
+
+    // Calcular nivel según XP
+    function getLevelName(xp) {
+      if (xp >= 1000) return "Maestro Creador MLT";
+      if (xp >= 700) return "Constructor de Activos";
+      if (xp >= 400) return "Estratega en Acción";
+      if (xp >= 150) return "Aprendiz Enfocado";
+      return "Explorador";
+    }
+
+    // Actualizar estadísticas de la barra superior
+    function updateHeaderStats() {
+      const completedCount = appState.completedDays.length;
+      const percentage = Math.round((completedCount / 24) * 100);
+
+      document.getElementById("stat-streak").textContent = appState.streak;
+      document.getElementById("stat-xp").textContent = appState.xp;
+      document.getElementById("stat-level").textContent = getLevelName(appState.xp);
+      document.getElementById("global-progress-bar").style.width = `${percentage}%`;
+      document.getElementById("global-progress-text").textContent = `${completedCount} / 24 días`;
+      document.getElementById("notebook-badge").textContent = Object.keys(appState.responses).length;
+    }
+
+    // Renderizar el camino estilo Duolingo con los 8 módulos
+    function renderLearningPath() {
+      const container = document.getElementById("learning-path-container");
+      container.innerHTML = "";
+      const nextDay = getNextUnlockedDay();
+
+      // Patrón de zig-zag suave para los nodos
+      const offsets = ["translate-x-0", "-translate-x-8 sm:-translate-x-12", "translate-x-8 sm:translate-x-12"];
+
+      MODULES_DATA.forEach((mod, modIdx) => {
+        const modCompletedCount = mod.days.filter(d => appState.completedDays.includes(d.day)).length;
+        const isModComplete = modCompletedCount === mod.days.length;
+
+        // Colores de cabecera según módulo
+        const bannerBg = mod.color === "verdeHoja" 
+          ? "bg-verdeHoja border-verdeOscuro text-white" 
+          : mod.color === "dorado"
+            ? "bg-dorado border-[#A87619] text-marronTexto"
+            : "bg-terracota border-terracotaOscuro text-white";
+
+        const subTextColor = mod.color === "dorado" ? "text-marronTexto/80" : "text-white/85";
+
+        const modSection = document.createElement("div");
+        modSection.className = "relative";
+
+        // Cabecera del Módulo
+        let html = `
+          <div class="${bannerBg} border-b-4 rounded-3xl p-4 sm:p-5 shadow-md flex items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-2xl shrink-0">
+                ${mod.icon}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/15">
+                    Módulo ${mod.id} · ${mod.chapter}
+                  </span>
+                  ${isModComplete ? '<span class="text-xs font-bold bg-white text-verdeHoja px-2 py-0.5 rounded-full">✓ Completado</span>' : ''}
+                </div>
+                <h3 class="font-serif font-bold text-lg sm:text-xl leading-snug mt-0.5">${mod.title}</h3>
+                <p class="text-xs ${subTextColor}">${mod.subtitle}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-extrabold text-sm sm:text-base">${modCompletedCount}/${mod.days.length}</span>
+              <span class="block text-[10px] uppercase tracking-wider opacity-80">Desafíos</span>
+            </div>
+          </div>
+
+          <!-- Camino de Nodos Circulares -->
+          <div class="relative flex flex-col items-center space-y-7 py-2">
+            <!-- Línea conectora vertical de fondo -->
+            <div class="absolute top-6 bottom-6 w-1.5 bg-bordeDorado/80 rounded-full -z-10"></div>
+        `;
+
+        mod.days.forEach((dayObj, dIdx) => {
+          const isCompleted = appState.completedDays.includes(dayObj.day);
+          const isCurrent = dayObj.day === nextDay && !isCompleted;
+          // Permitimos abrir cualquier día desbloqueado o incluso explorar cualquiera si el usuario quiere avanzar libremente
+          const isUnlocked = dayObj.day <= nextDay || isCompleted;
+          const offsetClass = offsets[(modIdx + dIdx) % offsets.length];
+
+          let nodeBtnClasses = "";
+          let statusIcon = "";
+          let badgeLabel = "";
+
+          if (isCompleted) {
+            nodeBtnClasses = "bg-verdeHoja text-white shadow-nodo-verde border-2 border-white";
+            statusIcon = "✓";
+            badgeLabel = "Completado";
+          } else if (isCurrent) {
+            nodeBtnClasses = "bg-terracota text-white shadow-nodo border-4 border-pergamino pulse-ring";
+            statusIcon = "★";
+            badgeLabel = "¡Desafío de Hoy!";
+          } else if (isUnlocked) {
+            nodeBtnClasses = "bg-dorado text-marronTexto shadow-nodo-dorado border-2 border-white";
+            statusIcon = dayObj.day;
+            badgeLabel = "Disponible";
+          } else {
+            nodeBtnClasses = "bg-[#EFE6D8] text-marronSecundario/70 shadow-nodo-bloqueado border-2 border-pergamino hover:bg-[#E7DBC8]";
+            statusIcon = `🔒`;
+            badgeLabel = `Día ${dayObj.day}`;
+          }
+
+          html += `
+            <div class="flex flex-col items-center ${offsetClass} transition-transform">
+              ${isCurrent ? `
+                <div class="mb-2 bg-marronTexto text-pergamino text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-md animate-bounce">
+                  ${badgeLabel}
+                </div>
+              ` : ''}
+              
+              <button 
+                onclick="openChallengeModal(${dayObj.day})"
+                class="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full ${nodeBtnClasses} btn-3d flex flex-col items-center justify-center cursor-pointer group focus:outline-none"
+                aria-label="Abrir Día ${dayObj.day}: ${dayObj.title}"
+              >
+                <span class="text-xl sm:text-2xl font-extrabold leading-none">${statusIcon}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider mt-1 opacity-90">Día ${dayObj.day}</span>
+              </button>
+
+              <!-- Etiqueta descriptiva debajo del nodo -->
+              <div onclick="openChallengeModal(${dayObj.day})" class="mt-2.5 bg-pergamino/95 border border-bordeDorado px-3.5 py-1.5 rounded-2xl shadow-xs text-center max-w-[210px] cursor-pointer hover:border-terracota transition-colors">
+                <p class="font-bold text-xs text-marronTexto leading-tight">${dayObj.title}</p>
+                <p class="text-[10px] text-marronSecundario truncate mt-0.5">${dayObj.subtitle}</p>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+        modSection.innerHTML = html;
+        container.appendChild(modSection);
+      });
+    }
+
+    // Abrir el próximo día disponible
+    function openNextAvailableDay() {
+      const next = getNextUnlockedDay();
+      openChallengeModal(next);
+    }
+
+    // Abrir Modal de Desafío Diario
+    function openChallengeModal(dayNumber) {
+      const found = getDayData(dayNumber);
+      if (!found) return;
+
+      currentModalDay = dayNumber;
+      const { module, dayData } = found;
+      const savedEntry = appState.responses[dayNumber];
+      const isCompleted = appState.completedDays.includes(dayNumber);
+
+      document.getElementById("modal-day-badge").textContent = `DÍA ${dayData.day}`;
+      document.getElementById("modal-module-tag").textContent = `Módulo ${module.id} · ${module.chapter} · ${module.title}`;
+      document.getElementById("modal-title").textContent = dayData.title;
+      document.getElementById("modal-subtitle").textContent = dayData.subtitle;
+      document.getElementById("modal-concept").textContent = dayData.concept;
+      document.getElementById("modal-prompt-question").textContent = dayData.question;
+      document.getElementById("modal-example-hint").textContent = `Ej: "${dayData.example}"`;
+
+      // Pills de conceptos clave
+      const pillsContainer = document.getElementById("modal-checklist");
+      pillsContainer.innerHTML = dayData.pills.map(p => `
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-pergamino text-marronTexto border border-bordeDorado px-2.5 py-1 rounded-xl">
+          <span class="text-verdeHoja">✓</span> ${p}
+        </span>
+      `).join("");
+
+      // Cargar texto guardado si existe
+      const inputEl = document.getElementById("challenge-input");
+      inputEl.value = savedEntry?.text || "";
+
+      // Mostrar feedback de IA si ya existía
+      const aiBox = document.getElementById("ai-feedback-box");
+      const aiContent = document.getElementById("ai-feedback-content");
+      if (savedEntry?.aiFeedback) {
+        aiBox.classList.remove("hidden");
+        aiContent.innerHTML = formatAIResponse(savedEntry.aiFeedback);
+      } else {
+        aiBox.classList.add("hidden");
+        aiContent.innerHTML = "";
+      }
+
+      // Actualizar texto del botón completar
+      const completeBtn = document.getElementById("btn-complete-day");
+      if (isCompleted) {
+        completeBtn.innerHTML = `<span>Guardar Cambios ✓</span><span class="bg-white/20 text-[11px] px-2 py-0.5 rounded-full">Completado</span>`;
+      } else {
+        completeBtn.innerHTML = `<span>Completar Desafío ✓</span><span class="bg-white/20 text-[11px] px-2 py-0.5 rounded-full">+50 XP</span>`;
+      }
+
+      const modal = document.getElementById("challenge-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeChallengeModal() {
+      const modal = document.getElementById("challenge-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      currentModalDay = null;
+    }
+
+    // Rellenar ejemplo disparador en el textarea
+    function fillExampleForCurrentDay() {
+      if (!currentModalDay) return;
+      const found = getDayData(currentModalDay);
+      if (!found) return;
+      const inputEl = document.getElementById("challenge-input");
+      inputEl.value = found.dayData.example;
+      inputEl.focus();
+      showToast("✨", "Idea disparadora cargada. ¡Editala con tus propias palabras!");
+    }
+
+    // Llamada a Gemini API para Coaching Ontológico personalizado
+    async function analyzeWithAICoach() {
+      if (!currentModalDay) return;
+      const userText = document.getElementById("challenge-input").value.trim();
+
+      if (!userText) {
+        showToast("✍️", "Escribí primero tu respuesta o reflexión para que el Coach IA pueda analizarla.");
+        document.getElementById("challenge-input").focus();
+        return;
+      }
+
+      const found = getDayData(currentModalDay);
+      const { module, dayData } = found;
+
+      const btn = document.getElementById("btn-ai-coach");
+      const btnIcon = document.getElementById("ai-btn-icon");
+      const btnText = document.getElementById("ai-btn-text");
+      const aiBox = document.getElementById("ai-feedback-box");
+      const aiContent = document.getElementById("ai-feedback-content");
+
+      // Estado de carga
+      btn.disabled = true;
+      btnIcon.textContent = "⏳";
+      btnText.textContent = "Analizando con Coach IA...";
+      aiBox.classList.remove("hidden");
+      aiContent.innerHTML = `<p class="italic text-marronSecundario animate-pulse">Tu Coach Ontológico está leyendo tu reflexión y preparando una devolución personalizada...</p>`;
+
+      const systemPrompt = `Sos un Coach Ontológico y Mentor de Negocios cálido, empático y estratégico de la marca "MLT · Aporta Valor" (Argentina). Hablás siempre en español rioplatense usando voseo natural (vos, hacé, pensá, animáte). 
+Tu tarea es dar feedback breve, profundo y accionable a la respuesta de un emprendedor en su micro-desafío diario.
+Estructura tu respuesta en exactamente 3 párrafos cortos y claros (máximo 110 palabras en total):
+1. 🌟 Validación: Reconocé y celebrá lo valioso de su mirada o compromiso.
+2. 🔍 Pregunta poderosa: Hacele 1 pregunta abierta de coaching ontológico (enfocada en lenguaje, creencias, observaciones o acción) para que profundice.
+3. 🚀 Próximo paso: Un consejo práctico y alentador para sostener el impulso hoy.`;
+
+      const userQuery = `Módulo: ${module.title} (${module.chapter})
+Desafío Día ${dayData.day}: ${dayData.title}
+Concepto clave: ${dayData.concept}
+Consigna: ${dayData.question}
+Respuesta del usuario: "${userText}"`;
+
+      try {
+        const feedbackText = await callGeminiWithRetry(systemPrompt, userQuery);
+        aiContent.innerHTML = formatAIResponse(feedbackText);
+
+        // Guardar automáticamente en el estado
+        appState.responses[currentModalDay] = {
+          text: userText,
+          aiFeedback: feedbackText,
+          updatedAt: new Date().toLocaleDateString("es-AR")
+        };
+        saveState();
+        renderNotebook();
+        updateHeaderStats();
+        showToast("🌿", "¡Devolución del Coach IA guardada en tu Cuaderno MLT!");
+      } catch (err) {
+        // Fallback inteligente si no hay conexión o clave disponible
+        const fallbackFeedback = `🌟 **¡Excelente primer paso!** Haber bajado a palabras tu mirada sobre *"${dayData.title}"* ya te saca del piloto automático y te pone en movimiento.\n\n🔍 **Pregunta para profundizar:** Si hoy actuaras con total confianza en que este paso va a funcionar, ¿qué pequeña conversación o acción harías en las próximas 2 horas?\n\n🚀 **Tu impulso de hoy:** Recordá que no necesitás tener todo perfecto para avanzar; sostené este compromiso con constancia.`;
+        aiContent.innerHTML = formatAIResponse(fallbackFeedback);
+
+        appState.responses[currentModalDay] = {
+          text: userText,
+          aiFeedback: fallbackFeedback,
+          updatedAt: new Date().toLocaleDateString("es-AR")
+        };
+        saveState();
+        renderNotebook();
+        updateHeaderStats();
+      } finally {
+        btn.disabled = false;
+        btnIcon.textContent = "✨";
+        btnText.textContent = "Analizar con Coach IA";
+      }
+    }
+
+    // Fetch con reintento exponencial para Gemini API
+    async function callGeminiWithRetry(systemInstruction, userPrompt, retries = 3) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Respuesta vacía");
+          return text;
+        } catch (error) {
+          if (attempt === retries - 1) throw error;
+          await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
+        }
+      }
+    }
+
+    // Formatear negritas y saltos de línea de la respuesta de IA
+    function formatAIResponse(rawText) {
+      return rawText
+        .split("\n\n")
+        .filter(p => p.trim() !== "")
+        .map(p => {
+          const formatted = p
+            .replace(/\*\*(.*?)\*\*/g, '<strong class="text-marronTexto font-bold">$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
+          return `<p>${formatted}</p>`;
+        })
+        .join("");
+    }
+
+    // Completar el desafío del día actual
+    function completeCurrentDay() {
+      if (!currentModalDay) return;
+      const userText = document.getElementById("challenge-input").value.trim();
+
+      if (!userText) {
+        showToast("✍️", "Escribí tu respuesta o compromiso antes de completar el desafío.");
+        document.getElementById("challenge-input").focus();
+        return;
+      }
+
+      const isNewCompletion = !appState.completedDays.includes(currentModalDay);
+      const existingAI = appState.responses[currentModalDay]?.aiFeedback || "";
+
+      // Guardar respuesta
+      appState.responses[currentModalDay] = {
+        text: userText,
+        aiFeedback: existingAI,
+        updatedAt: new Date().toLocaleDateString("es-AR")
+      };
+
+      if (isNewCompletion) {
+        appState.completedDays.push(currentModalDay);
+        appState.completedDays.sort((a, b) => a - b);
+        appState.xp += 50;
+
+        // Actualizar racha diaria
+        const todayStr = new Date().toDateString();
+        if (appState.lastCompletedDate !== todayStr) {
+          appState.streak += 1;
+          appState.lastCompletedDate = todayStr;
+        }
+
+        triggerConfetti();
+        showToast("🎉", `¡Día ${currentModalDay} completado! +50 XP sumados a tu ruta.`);
+      } else {
+        showToast("✅", `¡Respuestas del Día ${currentModalDay} actualizadas en tu Cuaderno!`);
+      }
+
+      saveState();
+      updateHeaderStats();
+      renderLearningPath();
+      renderNotebook();
+      closeChallengeModal();
+    }
+
+    // Renderizar "Mi Cuaderno MLT"
+    function renderNotebook() {
+      const container = document.getElementById("notebook-entries-container");
+      const keys = Object.keys(appState.responses).map(Number).sort((a, b) => a - b);
+
+      if (keys.length === 0) {
+        container.innerHTML = `
+          <div class="bg-pergamino border-2 border-dashed border-bordeDorado rounded-3xl p-8 text-center space-y-3">
+            <span class="text-4xl block">📓</span>
+            <h3 class="font-serif font-bold text-lg text-marronTexto">Tu Cuaderno MLT todavía está en blanco</h3>
+            <p class="text-xs sm:text-sm text-marronSecundario max-w-md mx-auto">
+              Completá tu primer micro-desafío diario en la ruta o cargá los ejemplos de muestra para ver cómo se arma tu Plan Personal de Transformación.
+            </p>
+            <div class="pt-2 flex justify-center gap-3">
+              <button onclick="switchTab('ruta'); openNextAvailableDay();" class="btn-3d bg-terracota text-white font-bold text-xs px-4 py-2.5 rounded-2xl shadow-nodo cursor-pointer">
+                Ir al Día 1
+              </button>
+              <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-2xl border border-bordeDorado bg-crema text-marronTexto font-bold text-xs cursor-pointer">
+                ✨ Cargar Ejemplos
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = keys.map(dayNum => {
+        const info = getDayData(dayNum);
+        const entry = appState.responses[dayNum];
+        if (!info || !entry) return "";
+
+        return `
+          <article class="bg-pergamino border border-bordeDorado rounded-3xl p-5 sm:p-6 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-bordeDorado/60">
+              <div class="flex items-center gap-2">
+                <span class="bg-verdeHoja text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">DÍA ${dayNum}</span>
+                <span class="text-xs font-bold text-terracota">Módulo ${info.module.id} · ${info.module.title}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] text-marronSecundario">${entry.updatedAt || "Hoy"}</span>
+                <button onclick="openChallengeModal(${dayNum})" class="text-xs font-bold text-terracota hover:underline cursor-pointer">
+                  Editar ✏️
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-serif font-bold text-lg text-marronTexto">${info.dayData.title}</h4>
+              <p class="text-xs text-marronSecundario italic mt-0.5">${info.dayData.question}</p>
+            </div>
+
+            <div class="bg-crema border border-bordeDorado/80 rounded-2xl p-4 text-sm text-marronTexto leading-relaxed">
+              "${entry.text}"
+            </div>
+
+            ${entry.aiFeedback ? `
+              <div class="bg-verdeHoja/8 border border-verdeHoja/25 rounded-2xl p-3.5 text-xs text-marronTexto space-y-1.5">
+                <span class="font-bold text-verdeHoja block">🌿 Devolución Coach IA:</span>
+                ${formatAIResponse(entry.aiFeedback)}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Copiar cuaderno completo al portapapeles (usando execCommand por compatibilidad iFrame)
+    function copyNotebookToClipboard() {
+      const text = buildExportText();
+      if (!text) {
+        showToast("📓", "Todavía no tenés respuestas guardadas para copiar.");
+        return;
+      }
+
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = text;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("📋", "¡Tu Plan Personal MLT fue copiado al portapapeles!");
+      } catch (err) {
+        showToast("⚠️", "No se pudo copiar automáticamente. Probá descargar el archivo .TXT.");
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    // Descargar cuaderno en archivo .TXT
+    function downloadNotebookTxt() {
+      const text = buildExportText();
+      if (!text) {
+        showToast("📓", "Completá al menos un desafío para descargar tu plan.");
+        return;
+      }
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Mi_Plan_Transformacion_MLT_Aporta_Valor.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("⬇️", "¡Archivo descargado con éxito!");
+    }
+
+    function buildExportText() {
+      const keys = Object.keys(appState.responses).map(Number).sort((a, b) => a - b);
+      if (keys.length === 0) return "";
+
+      let out = "====================================================\n";
+      out += "MLT · APORTA VALOR — MI PLAN PERSONAL DE TRANSFORMACIÓN\n";
+      out += `Progreso: ${appState.completedDays.length}/24 días · ${appState.xp} XP\n`;
+      out += "====================================================\n\n";
+
+      keys.forEach(dayNum => {
+        const info = getDayData(dayNum);
+        const entry = appState.responses[dayNum];
+        if (!info || !entry) return;
+        out += `[DÍA ${dayNum}] ${info.dayData.title} (Módulo ${info.module.id}: ${info.module.title})\n`;
+        out += `Consigna: ${info.dayData.question}\n`;
+        out += `Mi Respuesta: ${entry.text}\n`;
+        if (entry.aiFeedback) {
+          out += `Coach IA: ${entry.aiFeedback.replace(/\*\*/g, "")}\n`;
+        }
+        out += "----------------------------------------------------\n\n";
+      });
+
+      return out;
+    }
+
+    // Precargar datos de ejemplo para explorar la aplicación al instante
+    function loadDemoData() {
+      const demoDays = [1, 2, 3, 4];
+      demoDays.forEach(d => {
+        const info = getDayData(d);
+        if (info && !appState.completedDays.includes(d)) {
+          appState.completedDays.push(d);
+        }
+        if (info && !appState.responses[d]) {
+          appState.responses[d] = {
+            text: info.dayData.demoResponse,
+            aiFeedback: `🌟 **¡Excelente claridad en este paso!** Bajaste tu idea a palabras concretas y accionables, que es la base para construir un proyecto con rumbo.\n\n🔍 **Pregunta para profundizar:** ¿Qué pequeño hábito diario te aseguraría avanzar en esto incluso los días que tenés poco tiempo?\n\n🚀 **Próximo paso:** Mantené este ritmo en el siguiente nodo de tu ruta.`,
+            updatedAt: new Date().toLocaleDateString("es-AR")
+          };
+        }
+      });
+
+      appState.completedDays.sort((a, b) => a - b);
+      appState.xp = Math.max(appState.xp, appState.completedDays.length * 50);
+      appState.streak = Math.max(appState.streak, 4);
+      appState.lastCompletedDate = new Date().toDateString();
+
+      saveState();
+      updateHeaderStats();
+      renderLearningPath();
+      renderNotebook();
+      showToast("✨", "¡Ejemplos cargados! Explorá los días completados y tu Cuaderno MLT.");
+    }
+
+    // Cambio de pestañas
+    function switchTab(tabName) {
+      const views = ["ruta", "cuaderno", "guia"];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view-${v}`);
+        const btnEl = document.getElementById(`tab-${v}`);
+        if (v === tabName) {
+          viewEl.classList.remove("hidden");
+          btnEl.classList.add("bg-terracota", "text-white", "shadow-sm");
+          btnEl.classList.remove("text-marronSecundario");
+        } else {
+          viewEl.classList.add("hidden");
+          btnEl.classList.remove("bg-terracota", "text-white", "shadow-sm");
+          btnEl.classList.add("text-marronSecundario");
+        }
+      });
+    }
+
+    // Notificación Toast amigable
+    let toastTimeout = null;
+    function showToast(icon, message) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-icon").textContent = icon;
+      document.getElementById("toast-msg").textContent = message;
+
+      box.classList.remove("translate-y-24", "opacity-0");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add("translate-y-24", "opacity-0");
+      }, 3600);
+    }
+
+    // Efecto visual de confetti al completar un día
+    function triggerConfetti() {
+      const colors = ["#C85A28", "#D49A2A", "#3D6B35", "#2B1E16"];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece rounded-sm";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.4}s`;
+        piece.style.width = `${6 + Math.random() * 7}px`;
+        piece.style.height = `${6 + Math.random() * 7}px`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3200);
+      }
+    }
+  </script>
+</body>
+</html>
